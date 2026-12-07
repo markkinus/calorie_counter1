@@ -19,12 +19,19 @@
         <button type="submit">Add Food Entry</button>
     </form>
 
-    <h2>Food Entries</h2>
+    <h2>Today's Total Calories</h2>
+       <p> {{ total_calories }}</p>
 
-            {% for food in food_entries %}
-            <p>
-            {{ food.food_name }} - {{ food.calories }} calories</p>
-                {% empty %}
+    <h2>Food Entries</h2>
+    
+    {% for entry in food_entries %}
+
+    <div>
+        <h3>{{ entry.food_name }}</h3>
+        <p>{{ entry.calories }} calories</p>
+        <p>{{ entry.date }}</p>
+    </div>
+    {% empty %}
         <p>No food entries added yet.</p>
             {% endfor %}
     
