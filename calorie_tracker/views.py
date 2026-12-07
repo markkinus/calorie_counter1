@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import FoodEntry
 from django.utils import timezone
 
@@ -6,11 +6,28 @@ from django.utils import timezone
 
 def dashboard(request):
     if request.method == 'POST':
-        food_name = request.POST.get('food_name')
-        calories = request.POST.get('calories')
+        action = request.POST.get('action')
 
-        if food_name and calories:
-            FoodEntry.objects.create(food_name=food_name, calories=calories)
+        # Handle adding a new food entry
+        if action == 'add':
+            food_name = request.POST.get('food_name')
+            calories = request.POST.get('calories')
+
+            if food_name and calories:
+                FoodEntry.objects.create(food_name=food_name, calories=calories)
+
+        # Handle updating an existing food entry
+        elif action == 'update':
+            food_id = request.POST.get('food_id')
+
+            food_entry = FoodEntry.objects.get(id=food_id)
+
+            food_entry.food_name = request.POST.get('food_name')
+            food_entry.calories = request.POST.get('calories')
+            food_entry.save()
+
+            return redirect('dashboard')
+
 
     # get today's date 
     today = timezone.localdate()
@@ -22,4 +39,7 @@ def dashboard(request):
     total_calories = sum(entry.calories for entry in food_entries)
 
     # sends the food entries to the dashboard.html template
-    return render(request, 'calorie_tracker/dashboard.html', {'food_entries': food_entries})
+    return render(request, 'calorie_tracker/dashboard.html', {
+        'food_entries': food_entries,
+        'total_calories': total_calories
+    })
