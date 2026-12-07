@@ -8,6 +8,17 @@
 <body>
     <h1>Calorie Counter</h1>
 
+    <form method="post">
+        {% csrf_token %}
+        <label for="food_name">Food Name:</label>
+        <input type="text" id="food_name" name="food_name" required>
+
+        <label for="calories">Calories:</label>
+        <input type="number" id="calories" name="calories" required>
+
+        <button type="submit">Add Food Entry</button>
+    </form>
+
     <h2>Food Entries</h2>
 
             {% for food in food_entries %}
