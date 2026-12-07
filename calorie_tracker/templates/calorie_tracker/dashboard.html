@@ -24,6 +24,12 @@
     <h2>Today's Total Calories</h2>
        <p> {{ total_calories }}</p>
 
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reset">
+        <button type="submit">Reset Total Calories</button>
+    </form>
+
     <h2>Food Entries</h2>
     
     {% for entry in food_entries %}
@@ -51,6 +57,7 @@
         <input type="hidden" name="food_id" value="{{ entry.id }}">
         <button type="submit">Delete</button>
     </form>
+    
 
     {% empty %}
         <p>No food entries added yet.</p>
