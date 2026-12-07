@@ -32,7 +32,15 @@ def dashboard(request):
 
             food_entry = FoodEntry.objects.get(id=food_id)
             food_entry.delete()
-            
+
+        # Handle resetting the food entries for today
+        elif action == 'reset':
+            # Delete all food entries for today
+            today = timezone.localdate()
+
+            FoodEntry.objects.filter(date__date=today).delete()
+
+            # After handling the POST request, redirect to the dashboard to prevent resubmission on page refresh
             return redirect('dashboard')
 
 
