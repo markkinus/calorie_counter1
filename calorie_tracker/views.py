@@ -26,6 +26,13 @@ def dashboard(request):
             food_entry.calories = request.POST.get('calories')
             food_entry.save()
 
+        # Handle deleting a food entry
+        elif action == 'delete':
+            food_id = request.POST.get('food_id')
+
+            food_entry = FoodEntry.objects.get(id=food_id)
+            food_entry.delete()
+            
             return redirect('dashboard')
 
 
