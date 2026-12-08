@@ -1,8 +1,8 @@
-from django.shortcuts import render, redirect
-from .models import FoodEntry
-from django.utils import timezone
 
-# Create your views here.
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
+from .models import FoodEntry
+
 
 def dashboard(request):
     if request.method == 'POST':
@@ -10,50 +10,86 @@ def dashboard(request):
 
         # Handle adding a new food entry
         if action == 'add':
-            food_name = request.POST.get('food_name')
-            calories = request.POST.get('calories')
+            food_name = request.POST.get('food_name', '').strip()
+            calories = request.POST.get('calories', '').strip()
 
-            if food_name and calories:
-                FoodEntry.objects.create(food_name=food_name, calories=calories)
+            try:
+                calories = int(calories)
+
+                if not food_name:
+                    print("Food name cannot be empty.")
+
+                elif len(food_name) > 100:
+                    print("Food name cannot exceed 100 characters.")
+
+                elif calories < 0:
+                    print("Calories cannot be negative.")
+
+                else:
+                    FoodEntry.objects.create(
+                        food_name=food_name,
+                        calories=calories
+                    )
+
+            except ValueError:
+                print("Calories must be a valid whole number.")
 
         # Handle updating an existing food entry
         elif action == 'update':
             food_id = request.POST.get('food_id')
+            food_name = request.POST.get('food_name', '').strip()
+            calories = request.POST.get('calories', '').strip()
 
-            food_entry = FoodEntry.objects.get(id=food_id)
+            try:
+                calories = int(calories)
 
-            food_entry.food_name = request.POST.get('food_name')
-            food_entry.calories = request.POST.get('calories')
-            food_entry.save()
+                if not food_name:
+                    print("Food name cannot be empty.")
+
+                elif len(food_name) > 100:
+                    print("Food name cannot exceed 100 characters.")
+
+                elif calories < 0:
+                    print("Calories cannot be negative.")
+
+                else:
+                    food_entry = get_object_or_404(FoodEntry, id=food_id)
+                    food_entry.food_name = food_name
+                    food_entry.calories = calories
+                    food_entry.save()
+
+            except ValueError:
+                print("Invalid calories or food ID.")
 
         # Handle deleting a food entry
         elif action == 'delete':
             food_id = request.POST.get('food_id')
 
-            food_entry = FoodEntry.objects.get(id=food_id)
-            food_entry.delete()
+            try:
+                food_entry = get_object_or_404(FoodEntry, id=food_id)
+                food_entry.delete()
 
-        # Handle resetting the food entries for today
+            except ValueError:
+                print("Invalid food entry ID.")
+
+        # Handle resetting today's food entries
         elif action == 'reset':
-            # Delete all food entries for today
             today = timezone.localdate()
-
             FoodEntry.objects.filter(date__date=today).delete()
 
-            # After handling the POST request, redirect to the dashboard to prevent resubmission on page refresh
-            return redirect('dashboard')
+        # Redirect after every POST request
+        return redirect('dashboard')
 
-
-    # get today's date 
+    # Get today's date
     today = timezone.localdate()
 
-    # filter food entries for today
+    # Filter food entries for today
     food_entries = FoodEntry.objects.filter(date__date=today)
 
-    # calculate total calories for today
+    # Calculate total calories for today
     total_calories = sum(entry.calories for entry in food_entries)
 
-    # sends the food entries to the dashboard.html template
+    # Send data to the dashboard template
     return render(request, 'calorie_tracker/dashboard.html', {
         'food_entries': food_entries,
         'total_calories': total_calories
